@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jeux par Papito</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        #scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent, transparent 2px,
+                    rgba(0, 255, 0, 0.03) 2px, rgba(0, 255, 0, 0.03) 4px);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #overlay {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #skull {
+            font-size: 5rem;
+            z-index: 2;
+        }
+
+        #glitch-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #00ff00;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            margin: 1rem 0 0.5rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        #glitch-title::before,
+        #glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+
+        #glitch-title::before {
+            color: #ff0044;
+            animation: glitch1 0.4s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+        }
+
+        #glitch-title::after {
+            color: #00cfff;
+            animation: glitch2 0.4s infinite;
+            clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitch1 {
+
+            0%,
+            100% {
+                transform: translate(0);
+            }
+
+            33% {
+                transform: translate(-4px, 1px);
+            }
+
+            66% {
+                transform: translate(4px, -1px);
+            }
+        }
+
+        @keyframes glitch2 {
+
+            0%,
+            100% {
+                transform: translate(0);
+            }
+
+            33% {
+                transform: translate(4px, -1px);
+            }
+
+            66% {
+                transform: translate(-4px, 1px);
+            }
+        }
+
+        #sub {
+            font-size: 0.85rem;
+            color: #ff0044;
+            letter-spacing: 2px;
+            z-index: 2;
+            margin-bottom: 1.5rem;
+        }
+
+        #terminal {
+            width: 90%;
+            max-width: 480px;
+            background: #0a0a0a;
+            border: 1px solid #00ff00;
+            border-radius: 6px;
+            padding: 1rem;
+            font-size: 0.78rem;
+            color: #00ff00;
+            z-index: 2;
+            max-height: 180px;
+            overflow: hidden;
+        }
+
+        #terminal-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .t-line {
+            opacity: 0;
+            animation: fadein 0.2s forwards;
+        }
+
+        .t-line.red {
+            color: #ff0044;
+        }
+
+        .t-line.cyan {
+            color: #00cfff;
+        }
+
+        @keyframes fadein {
+            to {
+                opacity: 1;
+            }
+        }
+
+        #bar-wrap {
+            width: 90%;
+            max-width: 480px;
+            margin-top: 1rem;
+            z-index: 2;
+        }
+
+        #bar-label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        #bar-bg {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 3px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        #bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff00, #ff0044);
+            border-radius: 3px;
+            transition: width 0.1s;
+        }
+
+        #counter {
+            margin-top: 0.8rem;
+            font-size: 0.8rem;
+            color: #555;
+            z-index: 2;
+            letter-spacing: 1px;
+        }
+
+        #controls {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+            z-index: 999;
+        }
+
+        #controls button {
+            padding: 7px 16px;
+            font-size: 13px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        #btnStart {
+            background: #00ff00;
+            color: #000;
+        }
+
+        #btnStop {
+            background: #111;
+            color: #ff0044;
+            border-color: #ff0044;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="scanline"></div>
+
+    <div id="overlay">
+        <div id="skull">💀</div>
+        <div id="glitch-title" data-text="JEUX PAR PAPITO">JEUX PAR PAPITO</div>
+        <div id="sub">RED TEAM — ENI FIANARANTSOA</div>
+
+        <div id="terminal">
+            <div id="terminal-lines"></div>
+        </div>
+
+        <div id="bar-wrap">
+            <div id="bar-label">CORRUPTION EN COURS...</div>
+            <div id="bar-bg">
+                <div id="bar-fill"></div>
+            </div>
+        </div>
+
+        <div id="counter">0 fichiers compromis</div>
+    </div>
+
+    <div id="controls">
+        <button id="btnStart" onclick="startChaos()">▶ LANCER LE JEU</button>
+        <button id="btnStop" onclick="stopChaos()">■ STOP</button>
+    </div>
+
+    <script>
+        const emojis = ['💀', '☠️', '👾', '⚠️', '🔥', '💣', '👻', '🔴'];
+        const bgColors = ['#000', '#001100', '#110000', '#000011', '#100010', '#001111'];
+        const termLogs = [
+            ['> Accès root obtenu...', ''],
+            ['> Scan des fichiers système...', 'cyan'],
+            ['> 4096 fichiers détectés', 'cyan'],
+            ['> Injection du payload...', 'red'],
+            ['> Chiffrement en cours...', 'red'],
+            ['> Connexion C2 établie', ''],
+            ['> Exfiltration des données...', 'cyan'],
+            ['> /etc/passwd — COMPROMIS', 'red'],
+            ['> /home/user — CHIFFRÉ', 'red'],
+            ['> Persistance installée', ''],
+            ['> Antivirus désactivé ✓', 'red'],
+            ['> Backdoor ouverte sur :4444', 'cyan'],
+            ['> Nettoyage des logs...', ''],
+            ['> Mission accomplie.', 'red'],
+        ];
+
+        let running = false, intervals = [], count = 0, logIdx = 0, barVal = 0;
+        const overlay = document.getElementById('overlay');
+        const skull = document.getElementById('skull');
+        const counter = document.getElementById('counter');
+        const termEl = document.getElementById('terminal-lines');
+        const barFill = document.getElementById('bar-fill');
+        const barLabel = document.getElementById('bar-label');
+
+        function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function addLog() {
+            if (logIdx >= termLogs.length) { logIdx = 0; termEl.innerHTML = ''; }
+            const [text, cls] = termLogs[logIdx++];
+            const div = document.createElement('div');
+            div.className = 't-line' + (cls ? ' ' + cls : '');
+            div.textContent = text;
+            termEl.appendChild(div);
+            if (termEl.children.length > 10) termEl.removeChild(termEl.children[0]);
+        }
+
+        function startChaos() {
+            if (running) return;
+            running = true;
+
+            intervals.push(setInterval(() => { overlay.style.background = rand(bgColors); }, 300));
+            intervals.push(setInterval(() => { skull.textContent = rand(emojis); }, 250));
+            intervals.push(setInterval(() => { addLog(); }, 400));
+            intervals.push(setInterval(() => {
+                count += Math.floor(Math.random() * 60) + 5;
+                counter.textContent = count.toLocaleString() + ' fichiers compromis';
+            }, 200));
+            intervals.push(setInterval(() => {
+                if (barVal < 100) {
+                    barVal = Math.min(100, barVal + Math.random() * 3);
+                    barFill.style.width = barVal + '%';
+                }
+                if (barVal >= 100) barLabel.textContent = '⚠ CORRUPTION COMPLÈTE ⚠';
+            }, 150));
+
+            if (navigator.vibrate) {
+                intervals.push(setInterval(() => navigator.vibrate([80, 40, 80]), 350));
+            }
+
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                intervals.push(setInterval(() => {
+                    const o = ctx.createOscillator();
+                    o.type = rand(['square', 'sawtooth']);
+                    o.frequency.value = 100 + Math.random() * 600;
+                    o.connect(ctx.destination);
+                    o.start();
+                    o.stop(ctx.currentTime + 0.1);
+                }, 250));
+            } catch (e) { }
+        }
+
+        function stopChaos() {
+            running = false;
+            intervals.forEach(clearInterval);
+            intervals = [];
+            overlay.style.background = '#000';
+            skull.textContent = '💤';
+            barLabel.textContent = '— VIRUS STOPPÉ —';
+            if (navigator.vibrate) navigator.vibrate(0);
+        }
+    </script>
+
+</body>
+
+</html>
